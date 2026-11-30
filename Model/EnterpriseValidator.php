@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Lohoy\ReCaptchaEnterprise\Model;
 
-use Google\ApiCore\ApiException;
 use Google\Cloud\RecaptchaEnterprise\V1\Assessment;
 use Google\Cloud\RecaptchaEnterprise\V1\Client\RecaptchaEnterpriseServiceClient;
 use Google\Cloud\RecaptchaEnterprise\V1\CreateAssessmentRequest;
@@ -55,7 +54,7 @@ class EnterpriseValidator implements ValidatorInterface
             }
 
             $client = new RecaptchaEnterpriseServiceClient($clientOptions);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->logger->critical('[RecaptchaEnterprise] Failed to create client: ' . $e->getMessage());
             return $this->validationResultFactory->create([
                 'errors' => [self::ERROR_API_EXCEPTION => 'reCAPTCHA Enterprise client could not be initialized.'],
@@ -77,7 +76,7 @@ class EnterpriseValidator implements ValidatorInterface
 
         try {
             $assessment = $client->createAssessment($request);
-        } catch (ApiException $e) {
+        } catch (\Throwable $e) {
             $this->logger->error('[RecaptchaEnterprise] API call failed: ' . $e->getMessage(), [
                 'code'    => $e->getCode(),
                 'project' => $this->enterpriseConfig->getProjectId(),

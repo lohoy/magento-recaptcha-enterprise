@@ -5,29 +5,51 @@ declare(strict_types=1);
 namespace Lohoy\ReCaptchaEnterprise\Model\Config;
 
 use Lohoy\ReCaptchaEnterprise\Model\Config\Source\CredentialsSource;
+use Magento\Framework\App\Area;
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\App\State;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\ScopeInterface;
 
 class EnterpriseConfig
 {
-    private const XML_PATH_PROJECT_ID        = 'recaptcha_frontend/type_recaptcha_v3/google_project_id';
-    private const XML_PATH_CREDENTIALS_SOURCE = 'recaptcha_frontend/type_recaptcha_v3/google_credentials_source';
-    private const XML_PATH_CREDENTIALS_FILE  = 'recaptcha_frontend/type_recaptcha_v3/google_credentials_file';
-    private const XML_PATH_CREDENTIALS_JSON  = 'recaptcha_frontend/type_recaptcha_v3/google_credentials_json';
-    private const XML_PATH_PUBLIC_KEY        = 'recaptcha_frontend/type_recaptcha_v3/public_key';
+    private const FIELD_PROJECT_ID         = 'google_project_id';
+    private const FIELD_CREDENTIALS_SOURCE = 'google_credentials_source';
+    private const FIELD_CREDENTIALS_FILE   = 'google_credentials_file';
+    private const FIELD_CREDENTIALS_JSON   = 'google_credentials_json';
+    private const FIELD_PUBLIC_KEY         = 'public_key';
 
     public function __construct(
-        private readonly ScopeConfigInterface $scopeConfig
+        private readonly ScopeConfigInterface $scopeConfig,
+        private readonly State $appState
     ) {}
+
+    /**
+     * Reads a type_recaptcha_v3 field from "Google reCAPTCHA Admin Panel" in the admin area,
+     * from "Google reCAPTCHA Storefront" everywhere else.
+     */
+    private function getValue(string $field): string
+    {
+        try {
+            $isAdmin = $this->appState->getAreaCode() === Area::AREA_ADMINHTML;
+        } catch (LocalizedException) {
+            $isAdmin = false;
+        }
+
+        return $isAdmin
+            ? trim((string) $this->scopeConfig->getValue('recaptcha_backend/type_recaptcha_v3/' . $field))
+            : trim((string) $this->scopeConfig->getValue(
+                'recaptcha_frontend/type_recaptcha_v3/' . $field,
+                ScopeInterface::SCOPE_WEBSITE
+            ));
+    }
 
     /**
      * Returns the Google Cloud Project ID.
      */
     public function getProjectId(): string
     {
-        return trim(
-            (string) $this->scopeConfig->getValue(self::XML_PATH_PROJECT_ID, ScopeInterface::SCOPE_WEBSITE)
-        );
+        return $this->getValue(self::FIELD_PROJECT_ID);
     }
 
     /**
@@ -38,20 +60,16 @@ class EnterpriseConfig
      */
     public function getCredentials(): array|string
     {
-        $source = $this->scopeConfig->getValue(self::XML_PATH_CREDENTIALS_SOURCE, ScopeInterface::SCOPE_WEBSITE);
+        $source = $this->getValue(self::FIELD_CREDENTIALS_SOURCE);
 
         if ($source === CredentialsSource::JSON) {
             // Already decrypted by ScopeConfig: the Encrypted backend_model is declared in config.xml
-            $json = trim(
-                (string) $this->scopeConfig->getValue(self::XML_PATH_CREDENTIALS_JSON, ScopeInterface::SCOPE_WEBSITE)
-            );
+            $json = $this->getValue(self::FIELD_CREDENTIALS_JSON);
             if ($json !== '') {
                 return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             }
         } else {
-            $configValue = trim(
-                (string) $this->scopeConfig->getValue(self::XML_PATH_CREDENTIALS_FILE, ScopeInterface::SCOPE_WEBSITE)
-            );
+            $configValue = $this->getValue(self::FIELD_CREDENTIALS_FILE);
             if ($configValue !== '') {
                 return $configValue;
             }
@@ -66,9 +84,7 @@ class EnterpriseConfig
      */
     public function getSiteKey(): string
     {
-        return trim(
-            (string) $this->scopeConfig->getValue(self::XML_PATH_PUBLIC_KEY, ScopeInterface::SCOPE_WEBSITE)
-        );
+        return $this->getValue(self::FIELD_PUBLIC_KEY);
     }
 
     /**

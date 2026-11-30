@@ -14,6 +14,7 @@
         <arguments>
             <argument name="sensitive" xsi:type="array">
                 <item name="recaptcha_frontend/type_recaptcha_v3/google_credentials_json" xsi:type="string">1</item>
+                <item name="recaptcha_backend/type_recaptcha_v3/google_credentials_json" xsi:type="string">1</item>
             </argument>
         </arguments>
     </type>

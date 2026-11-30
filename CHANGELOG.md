@@ -3,6 +3,20 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-11-30
+
+### Added
+- reCAPTCHA Enterprise settings (Project ID, credentials source, file path, encrypted JSON) in **Google reCAPTCHA Admin Panel > reCAPTCHA v3 Invisible**, so admin forms (e.g. admin forgot password) are validated through the Enterprise API.
+
+### Changed
+- `EnterpriseConfig` reads `recaptcha_backend/type_recaptcha_v3/*` (default scope) in the `adminhtml` area, `recaptcha_frontend/type_recaptcha_v3/*` (website scope) elsewhere.
+
+### Fixed
+- Any error raised while creating the Enterprise client or calling the API (e.g. a credentials file that is not valid JSON) is now logged and rejects the reCAPTCHA, instead of causing an HTTP 500.
+
+### Upgrade notes
+- Admin forms protected by reCAPTCHA v3 now need the Admin Panel Enterprise settings filled in: they no longer fall back to the Storefront ones (which were used before).
+
 ## [1.1.1] - 2026-10-26
 
 ### Fixed

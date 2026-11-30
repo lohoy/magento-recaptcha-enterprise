@@ -38,4 +38,17 @@ To configure the module from the Magento Admin:
 
    Leave the path or JSON empty to use the `GOOGLE_APPLICATION_CREDENTIALS` environment variable or Application Default Credentials.
 
+### Admin Panel
+
+To protect admin forms (admin login, admin forgot password, ...) with reCAPTCHA Enterprise, fill the same settings in **Stores > Configuration > Security > Google reCAPTCHA Admin Panel > reCAPTCHA v3 Invisible** (default scope only). They are read when the request runs in the `adminhtml` area, and are independent from the Storefront settings. CLI paths use `recaptcha_backend` instead of `recaptcha_frontend`:
+```bash
+bin/magento config:set recaptcha_backend/type_recaptcha_v3/google_project_id my-gcp-project
+```
+
+> **Warning:** fill these settings before enabling reCAPTCHA v3 on admin forms (or before upgrading to this version): with an empty Project ID, validation always fails and admins can no longer log in. To recover:
+> ```bash
+> bin/magento security:recaptcha:disable-for-user-login
+> bin/magento security:recaptcha:disable-for-user-forgot-password
+> ```
+
 ![Magento Admin Configuration Screenshot](docs/config.png)

@@ -66,5 +66,69 @@
                 </field>
             </group>
         </section>
+        <section id="recaptcha_backend">
+            <group id="type_recaptcha_v3">
+                <field id="google_project_id"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="70"
+                       showInDefault="1"
+                       showInWebsite="0"
+                       showInStore="0"
+                       canRestore="0">
+                    <label>Google Cloud Project ID</label>
+                    <comment>
+                        <![CDATA[Your GCP project ID (e.g. <code>my-gcp-project</code>). Required for reCAPTCHA Enterprise validation.]]>
+                    </comment>
+                </field>
+
+                <field id="google_credentials_source"
+                       translate="label"
+                       type="select"
+                       sortOrder="75"
+                       showInDefault="1"
+                       showInWebsite="0"
+                       showInStore="0"
+                       canRestore="1">
+                    <label>Google Credentials Source</label>
+                    <source_model>Lohoy\ReCaptchaEnterprise\Model\Config\Source\CredentialsSource</source_model>
+                </field>
+
+                <field id="google_credentials_file"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="80"
+                       showInDefault="1"
+                       showInWebsite="0"
+                       showInStore="0"
+                       canRestore="0">
+                    <label>Google Credentials JSON File Path</label>
+                    <comment>
+                        <![CDATA[Absolute path to the Service Account credentials JSON file (e.g. <code>/var/www/html/credentials/recaptcha-sa.json</code>).<br/>Leave empty to use the <code>GOOGLE_APPLICATION_CREDENTIALS</code> environment variable or Application Default Credentials.]]>
+                    </comment>
+                    <depends>
+                        <field id="google_credentials_source">path</field>
+                    </depends>
+                </field>
+
+                <field id="google_credentials_json"
+                       translate="label comment"
+                       type="obscure"
+                       sortOrder="80"
+                       showInDefault="1"
+                       showInWebsite="0"
+                       showInStore="0"
+                       canRestore="0">
+                    <label>Google Credentials JSON</label>
+                    <backend_model>Lohoy\ReCaptchaEnterprise\Model\Config\Backend\CredentialsJson</backend_model>
+                    <comment>
+                        <![CDATA[Paste the content of the Service Account credentials JSON file. It is stored encrypted in the database.<br/>Leave empty to use the <code>GOOGLE_APPLICATION_CREDENTIALS</code> environment variable or Application Default Credentials.]]>
+                    </comment>
+                    <depends>
+                        <field id="google_credentials_source">json</field>
+                    </depends>
+                </field>
+            </group>
+        </section>
     </system>
 </config>
